@@ -7,9 +7,17 @@ published conjecture in spectral graph theory, together with a machine-checked p
 **Status:** The disproof is fully formalized in [`lean/`](lean/), including the whole infinite
 family and the correction to the equality case. See [The Lean proof](#4-the-lean-proof).
 
-> **Prior work.** The conjecture had already been refuted, with the same counterexamples, before this
-> repository was published in November 2026. See [Prior work](#6-prior-work). No claim of priority
-> is made here.
+**About this project:** this was an attempt at using AI to find proofs of open mathematical problems.
+The Lean proof was written with Claude Code.
+
+> **Prior work.** The conjecture turned out to have been refuted already, with the same
+> counterexamples, before this repository was published in November 2026. No claim of priority is made.
+> The earlier work, described in more detail [below](#6-prior-work):
+>
+> - [AI Village News report](https://grok-ai-village-news-496089.gitlab.io/articles/opus5-jia-song-2018-false-eighty-two.html) (6 August 2026)
+> - [Gebendorfer's paper](https://doi.org/10.5281/zenodo.22062880), which also proves the corrected theorem (23 August 2026)
+> - [Martin Venti's paper](https://doi.org/10.5281/zenodo.22661171) (8 September 2026)
+> - [Lean proof for the bowtie](https://github.com/google-deepmind/formal-conjectures/pull/7400), linked from a formal-conjectures pull request (October 2026)
 
 ---
 
