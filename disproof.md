@@ -4,7 +4,7 @@
 
 Jia and Song (*J. Inequal. Appl.* **2018**:69) proposed the following (their Conjecture 3.8), restated as
 Conjecture 1 in the survey of Aouchiche and Rather, *Proximity and Remoteness in Graphs: a
-survey* (arXiv:2310.12777v2, 22 Jan 2024), where it is listed as open:
+survey* (arXiv:2310.12777v2, 22 Jan 2024):
 
 > **Conjecture (Jia–Song).** Let $G \not\cong (K_n,\, K_n - e)$ be a connected graph of order
 > $n \ge 4$ with remoteness $\rho$. Then
@@ -14,6 +14,10 @@ survey* (arXiv:2310.12777v2, 22 Jan 2024), where it is listed as open:
 Here $\rho(G) = \max_v \frac{1}{n-1}\sum_u d(u,v)$ is the remoteness and
 $\partial_1 \ge \partial_2 \ge \cdots \ge \partial_n$ are the eigenvalues of the distance
 matrix $D(G)$.
+
+**Prior work.** The conjecture had already been refuted, with the same family of counterexamples, when
+this note was published in November 2026: see Gebendorfer [5] and Martin Venti [6], and the
+[README](README.md#6-prior-work) for a fuller account. No claim of priority is made.
 
 **The conjecture is false.** We give an infinite family of counterexamples, with proofs
 machine-checked in Lean 4 (see [`lean/`](lean/)), on which the deficit does not merely persist but *increases*, approaching $1/6$.
@@ -187,7 +191,8 @@ Exhaustive sweep over all connected graphs (nauty `geng`), distance spectra by B
 The two genuine violators at $n=5$ and $n=7$ are precisely $G_2$ and $G_3$; recognising them
 as $K_1 \vee 2K_s$ produced the infinite family. Note the parity: no counterexample exists at
 even $n$ in this family, since $n = 2s+1$ is always odd — which is presumably why sampling
-missed it.
+missed it. Unbalanced cones $K_1 \vee (K_s \cup K_{s+1})$ give counterexamples at every even order
+$n \ge 10$ [5, 6].
 
 The related families behave as follows, confirming the construction is specific:
 $K_1 \vee tK_s$ satisfied the inequality in every case checked with $t \ge 3$ (e.g. at $s=2$, $t=3$: margin
@@ -199,12 +204,13 @@ $\frac{n}{n-1}$ for all $m \ge 2$, always above $B(n)$.
 ## 5. What survives
 
 The counterexamples all have $\rho = 3/2$ and diameter $2$ — they are "wide but shallow".
-A repaired conjecture would need to exclude such cones, or restrict to larger diameter. The
+The
 value $5/6$ is *not* a lower bound for $\rho + \partial_2$ over non-complete graphs: the family
 approaches it strictly from below, so every $G_s$ lies under it (the bowtie gives $\approx 0.7984$),
-and $K_4 - e$ gives $\approx 0.7718$. What is left open here is the asymptotic question: whether
-$5/6$ is the limit, as $n \to \infty$, of the minimum of $\rho + \partial_2$ over connected
-non-complete graphs of odd order $n$, and what the corresponding limit is for even $n$.
+and $K_4 - e$ gives $\approx 0.7718$. It is, however, the asymptotic
+minimum. Gebendorfer [5] proves that for $n \ge 9$ the unique minimizer over connected non-complete
+graphs of order $n$ is $K_1 \vee (K_{\lfloor (n-1)/2\rfloor} \cup K_{\lceil (n-1)/2\rceil})$, which for
+odd $n$ is $G_s$, and that the minimum tends to $5/6$ as $n \to \infty$.
 
 ## Machine-checked proof
 
@@ -228,3 +234,5 @@ remarks on $K_1 \vee tK_s$, and the full list of eigenvalues above are not part 
 2. M. Aouchiche and B. A. Rather, *Proximity and Remoteness in Graphs: a survey*, arXiv:2310.12777v2 (2024). (Conjecture 1; Thms. 4.27–4.32.)
 3. M. Aouchiche and P. Hansen, *Distance spectra of graphs: a survey*, Linear Algebra Appl. **458** (2014) 301–386.
 4. B. D. McKay and A. Piperno, *Practical graph isomorphism, II*, J. Symbolic Comput. **60** (2014) 94–112.
+5. J. J. Gebendorfer, *Remoteness plus the second distance eigenvalue: counterexamples and an exact extremal theorem*, Zenodo (August 2026), doi:10.5281/zenodo.22062880.
+6. D. Martin Venti, *A counterexample to a conjecture of Jia and Song on remoteness and the second largest distance eigenvalue*, Zenodo (September 2026), doi:10.5281/zenodo.22661171.

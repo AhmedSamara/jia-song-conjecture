@@ -1,16 +1,15 @@
 # Disproof of a Jia–Song conjecture on remoteness and the second distance eigenvalue
 
-This repository contains a counterexample — and an infinite counterexample family — to a
+This repository presents a counterexample — and an infinite counterexample family — to a
 published conjecture in spectral graph theory, together with a machine-checked proof in
 **Lean 4 / mathlib**.
 
 **Status:** The disproof is fully formalized in [`lean/`](lean/), including the whole infinite
 family and the correction to the equality case. See [The Lean proof](#4-the-lean-proof).
 
-> ⚠️ **Verify before publicizing.** The "open" status comes from a January 2024 survey; this
-> is November 2026. Before claiming novelty, check Google Scholar for citations of the
-> Jia–Song paper and of arXiv:2310.12777 (2024–2026) in case this was already settled. See *Before you publish*
-> at the end.
+> **Prior work.** The conjecture had already been refuted, with the same counterexamples, before this
+> repository was published in November 2026. See [Prior work](#6-prior-work). No claim of priority
+> is made here.
 
 ---
 
@@ -19,7 +18,8 @@ family and the correction to the equality case. See [The Lean proof](#4-the-lean
 Due to **H. Jia and H. Song**, *Remoteness and distance, distance (signless) Laplacian
 eigenvalues of a graph*, J. Inequal. Appl. **2018**:69, Conjecture 3.8. Restated as **Conjecture 1** in the
 survey **M. Aouchiche and B. A. Rather**, *Proximity and Remoteness in Graphs: a survey*,
-arXiv:2310.12777v2 (22 Jan 2024), where it is listed as **open**.
+arXiv:2310.12777v2 (22 Jan 2024), where it was stated
+as a conjecture. It has since been refuted; see [Prior work](#6-prior-work).
 
 For a connected graph $G$ of order $n$:
 - $d(u,v)$ is the shortest-path distance; $D(G)$ is the $n\times n$ distance matrix.
@@ -127,7 +127,8 @@ floating point (`numpy`), every candidate re-verified in exact radicals (`sympy`
 the only sub-bound graphs are the excluded $K_n$ plus **two genuine violators**: `DQ{` ($n=5$)
 and `FQhVw` ($n=7$). Recognizing these as $K_1 \vee 2K_2$ and $K_1 \vee 2K_3$ produced the
 family. All counterexamples found have odd order $n=2s+1$ and diameter $2$ — "wide and shallow" —
-which is plausibly why sampling/testing missed them.
+which is plausibly why sampling/testing missed them. Counterexamples of even order also exist from
+$n = 10$ on, using cliques of sizes $s$ and $s+1$ (see [Prior work](#6-prior-work)).
 
 Companion families confirm the construction is specific: $K_1 \vee tK_s$ satisfied the
 inequality in every case checked with $t\ge3$ (suggesting *two* cliques is essential), and $K_n-me$ gives
@@ -179,21 +180,23 @@ The survey (arXiv:2310.12777) is not included.
 
 ---
 
-## 6. Before you publish
+## 6. Prior work
 
-1. **Re-check "open."** Search Google Scholar for citations of Jia–Song 2018 and of
-   arXiv:2310.12777 in 2025–2026; confirm no one has already published this family or a
-   correction. This project twice found a result was settled weeks before — don't skip it.
-2. **Independently verify** the bowtie: build $D$ in Mathematica/Sage/your CAS of choice,
-   confirm $\partial_2 = (5-\sqrt{41})/2$, and the strict inequality. Ten minutes; do not take
-   one tool's word for it.
-3. **Email the authors** (Jia; Song; and Aouchiche, `mustapha.aouchiche@polymtl.ca`): a short,
-   plain note — "here is a graph that appears to violate Conjecture 1, with exact values; am I
-   reading the statement correctly?" The equality-case discrepancy (§2a) makes "am I reading
-   it right" a genuine question worth asking, not just courtesy.
-4. **Then** write it up (a 3–5 page note: counterexample, family, closed form, equality-case
-   correction) for arXiv (math.CO) and a journal such as *Discrete Applied Mathematics* or the
-   original venue. A tweet, if you want one, goes *after* steps 1–3, not before.
+Earlier refutations, all from 2026, that a literature search in December 2026 turned up:
+
+- **6 August:** an [AI Village News report](https://grok-ai-village-news-496089.gitlab.io/articles/opus5-jia-song-2018-false-eighty-two.html) describes the bowtie, the family $K_1 \vee 2K_s$, and the failure of the
+  equality case.
+- **23 August:** [Gebendorfer, *Remoteness plus the second distance eigenvalue: counterexamples and an exact extremal theorem*](https://doi.org/10.5281/zenodo.22062880). Beyond the counterexamples, it proves the corrected result: for $n \ge 9$ the
+  unique minimizer of $\rho + \partial_2$ over connected non-complete graphs is
+  $K_1 \vee (K_{\lfloor (n-1)/2 \rfloor} \cup K_{\lceil (n-1)/2 \rceil})$, and the minimum tends to
+  $5/6$. The inequality therefore fails for $n = 5$, $n = 7$ and every $n \ge 9$.
+- **8 September:** [Martin Venti, *A counterexample to a conjecture of Jia and Song on remoteness and the second largest distance eigenvalue*](https://doi.org/10.5281/zenodo.22661171). It covers the same family and equality case, and even orders $n \ge 10$.
+- **October:** [formal-conjectures pull request #7400](https://github.com/google-deepmind/formal-conjectures/pull/7400) links a Lean proof that the inequality fails, using the bowtie.
+
+The Lean development here also covers the family $K_1 \vee 2K_s$ for every $s \ge 2$, its limits, and the
+values for $K_n - e$ and $K_n - me$. It does not cover even orders or Gebendorfer's extremal theorem.
+
+---
 
 ## 7. Reproducibility of the non-Lean computations
 
