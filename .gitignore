@@ -1,0 +1,21 @@
+# Lean / Lake build output and downloaded dependencies
+.lake/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX build output
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+
+# Editors, OS and local tool settings
+.vscode/
+.idea/
+.DS_Store
+*.swp
+.claude/settings.local.json
