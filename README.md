@@ -1,18 +1,15 @@
 # Disproof of a Jia–Song conjecture on remoteness and the second distance eigenvalue
 
 This repository contains a counterexample — and an infinite counterexample family — to a
-published, previously open conjecture in spectral graph theory, together with the materials
-needed to formalize the core claim in **Lean 4 / mathlib**.
+published conjecture in spectral graph theory, together with a machine-checked proof in
+**Lean 4 / mathlib**.
 
-**Status:** The mathematics has been verified in exact arithmetic (symbolic radicals, no
-floating point) outside Lean. The Lean formalization is *not yet done* — this repo is set up
-so that Claude Code can build it with a compiler in the loop. See
-[`LEAN_SPEC.md`](#the-lean-task) below.
+**Status:** The disproof is fully formalized in [`lean/`](lean/), including the whole infinite
+family and the correction to the equality case. See [The Lean proof](#4-the-lean-proof).
 
 > ⚠️ **Verify before publicizing.** The "open" status comes from a January 2024 survey; this
 > is November 2026. Before claiming novelty, check Google Scholar for citations of the
-> Jia–Song paper and of arXiv:2310.12777 (2024–2026) in case this was already settled, and
-> independently re-run the 5×5 eigenvalue check in a CAS you trust. See *Before you publish*
+> Jia–Song paper and of arXiv:2310.12777 (2024–2026) in case this was already settled. See *Before you publish*
 > at the end.
 
 ---
@@ -20,7 +17,7 @@ so that Claude Code can build it with a compiler in the loop. See
 ## 1. The conjecture
 
 Due to **H. Jia and H. Song**, *Remoteness and distance, distance (signless) Laplacian
-eigenvalues of a graph*, J. Inequal. Appl. **2018**:69. Restated as **Conjecture 1** in the
+eigenvalues of a graph*, J. Inequal. Appl. **2018**:69, Conjecture 3.8. Restated as **Conjecture 1** in the
 survey **M. Aouchiche and B. A. Rather**, *Proximity and Remoteness in Graphs: a survey*,
 arXiv:2310.12777v2 (22 Jan 2024), where it is listed as **open**.
 
@@ -48,10 +45,9 @@ Write $B(n) = \dfrac{n}{n-1} + \dfrac{n-1-\sqrt{(n-1)^2+8}}{2}$ for the claimed 
 
 Independently of any counterexample, the equality clause does not hold as printed.
 
-- $K_n - e$ satisfies $\rho + \partial_2 = B(n)$ **exactly** (verified symbolically,
-  $4 \le n \le 9$).
-- $K_n - 2e$ — the *claimed* extremal graph — gives $\rho + \partial_2 = \frac{n+2}{n-1}$,
-  which is **not** $B(n)$. In fact $K_n - me$ gives $\frac{n+2}{n-1}$ for every $m \ge 2$, so
+- $K_n - e$ satisfies $\rho + \partial_2 = B(n)$ **exactly**, for every $n \ge 4$.
+- $K_n - 2e$ — the *claimed* extremal graph — gives $\rho + \partial_2 = \frac{n}{n-1}$,
+  which is **strictly larger** than $B(n)$. In fact $K_n - me$ gives $\frac{n}{n-1}$ for every $m \ge 2$, so
   no matching-deleted complete graph is extremal.
 
 So the bound $B(n)$ is the value of the *excluded* graph $K_n-e$, while the graph named as
@@ -82,8 +78,9 @@ constant margin, not marginally.
 
 *Proof sketch.* $\rho=\tfrac32$: the apex has average distance $1$; each clique vertex is at
 distance $1$ from the apex and its $s-1$ clique-mates and distance $2$ from the $s$ opposite
-vertices, giving transmission $3s$ and average $3s/(2s)=\tfrac32$. The eigenvalue follows from
-the equitable partition $\{\text{apex}\}\cup C_1\cup C_2$. For the violation:
+vertices, giving transmission $3s$ and average $3s/(2s)=\tfrac32$. The spectrum of $D(G_s)$ is
+$-1$ (multiplicity $2s-2$), $-(s+1)$, and the two roots of $x^2-(3s-1)x-2s$; the smaller root lies in
+$(-1,0)$, so it is $\partial_2$. For the violation:
 $\rho+\partial_2 < \tfrac56$ reduces to $\sqrt{9s^2+2s+1} > 3s+\tfrac13$, i.e.
 $(9s^2+2s+1)-(3s+\tfrac13)^2 = \tfrac89 > 0$ — true for all $s$; and $B(2s+1) > \tfrac56$ for
 $s\ge3$ with the $s=2$ case checked exactly. ∎
@@ -129,56 +126,43 @@ Exhaustive sweep of all connected graphs by order (nauty `geng`); distance spect
 floating point (`numpy`), every candidate re-verified in exact radicals (`sympy`). At $n\le8$
 the only sub-bound graphs are the excluded $K_n$ plus **two genuine violators**: `DQ{` ($n=5$)
 and `FQhVw` ($n=7$). Recognizing these as $K_1 \vee 2K_2$ and $K_1 \vee 2K_3$ produced the
-family. All counterexamples have odd order $n=2s+1$ and diameter $2$ — "wide and shallow" —
+family. All counterexamples found have odd order $n=2s+1$ and diameter $2$ — "wide and shallow" —
 which is plausibly why sampling/testing missed them.
 
-Companion families confirm the construction is specific: $K_1 \vee tK_s$ satisfies the
-inequality comfortably for $t\ge3$ (so *two* cliques is essential), and $K_n-me$ gives
-$\frac{n+2}{n-1} > B(n)$ for all $m\ge2$.
+Companion families confirm the construction is specific: $K_1 \vee tK_s$ satisfied the
+inequality in every case checked with $t\ge3$ (suggesting *two* cliques is essential), and $K_n-me$ gives
+$\frac{n}{n-1} > B(n)$ for all $m\ge2$.
 
 ---
 
-## 4. The Lean task
-
-Goal: a machine-checked proof of the single-graph claim. Recommended staging.
-
-**Option A — arithmetic core (do first).** Prove, in Lean 4 + mathlib: given the explicit
-integer matrix $D$ above, (i) its remoteness value is $3/2$; (ii) $(5-\sqrt{41})/2$ is the
-second-largest eigenvalue, established by exhibiting the characteristic polynomial and showing
-this value is the appropriate root (mathlib has no radical eigenvalue solver — work via the
-char. poly, not a "compute eigenvalues" call); (iii) $4-\sqrt{41}/2 < 13/4-\sqrt6$ via
-`nlinarith`/`polyrith` on the squared forms. Header should state honestly that the
-distance-matrix-from-graph step is a hypothesis here.
-
-**Option B — faithful theorem (do next).** Additionally define the bowtie as a
-`SimpleGraph` on `Fin 5`, and prove its `SimpleGraph.dist` equals $D$ entrywise (25 entries
-from the edge set). This is the real deliverable and the bulk of the work; mathlib's distance
-API is fiddly, so expect to prove helper lemmas.
-
-**Option C — the family** ($K_1\vee 2K_s$, all $s$): research-grade formalization; out of
-scope for a first pass.
-
-### Running it in Claude Code (on your machine, not here)
-
-Lean can't run in this hosted environment. On your machine:
+## 4. The Lean proof
 
 ```bash
-# 1. install elan (Lean toolchain manager) -> provides `lake`, `lean`
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-
-# 2. scaffold a mathlib project and pull the PREBUILT mathlib cache (saves hours)
-lake new jiasong math
-cd jiasong
-lake exe cache get
-
-# 3. open this repo's spec + write-up in Claude Code and iterate:
-#    write Jiasong.lean  ->  `lake build`  ->  read errors  ->  fix  ->  repeat
-claude
+cd lean
+lake exe cache get Mathlib.Analysis.Matrix.Spectrum Mathlib.Combinatorics.SimpleGraph.Metric Mathlib.Tactic
+lake build
 ```
 
-Point Claude Code at **Option A** first; get it compiling green before extending to B. The
-compiler's pass/fail is the whole value here — it turns "I ran sympy and believe it" into "a
-proof checker verified it."
+This needs [elan](https://github.com/leanprover/elan); the Lean and mathlib versions are pinned
+(v4.37.1). The build prints the axioms behind each main theorem, which should be only Lean's
+standard three: `propext`, `Classical.choice` and `Quot.sound`.
+
+Nothing about the graphs is assumed. In [`Basic.lean`](lean/JiaSong/Basic.lean) the distance matrix
+comes from `SimpleGraph.dist`, `remoteness` is the largest average distance, and `secondEig` is the
+second entry of the decreasingly sorted spectrum of that matrix.
+
+| Theorem | Statement |
+|---|---|
+| `not_jiaSongInequality` | The inequality is false (witness: the bowtie). |
+| `not_jiaSongConjecture` | The conjecture with its equality clause is false. |
+| `cone_counterexample` | For every $s \ge 2$, $K_1 \vee 2K_s$ meets the hypotheses and violates the inequality. |
+| `remoteness_cone`, `secondEig_cone` | The formulas for $\rho(G_s)$ and $\partial_2(G_s)$. |
+| `coneValue_lt`, `tendsto_coneValue`, `tendsto_bound` | $\rho+\partial_2 < 5/6$ on the family; the limits $5/6$ and $1$. |
+| `value_KnMinusE` | $K_n - e$ attains $B(n)$ for every $n \ge 4$. |
+| `value_matchingDeleted`, `value_KnMinus2E` | $\rho+\partial_2 = n/(n-1)$ for $K_n - me$, $m \ge 2$. |
+| `bound_lt_KnMinus2E` | $K_n - 2e$ is strictly above $B(n)$. |
+
+Not formalized: the exhaustive sweep in §3 and the remark there about $K_1 \vee tK_s$, $t \ge 3$.
 
 ---
 
@@ -186,16 +170,12 @@ proof checker verified it."
 
 | File | What it is |
 |------|------------|
-| `README.md` | This file. |
-| `jia-song-disproof.md` | Full write-up: both theorems, the equality-case correction, proofs, exhaustive-sweep table, references. |
-| *(add)* `jia-song-2018.pdf` | The original Jia–Song paper (J. Inequal. Appl. 2018:69). **You are adding this.** |
-| *(add)* `aouchiche-rather-survey-2310.12777.pdf` | The 2024 survey stating Conjecture 1. **You are adding this.** |
-| *(add)* `Jiasong.lean` | The Lean proof, once built in Claude Code. |
+| [`README.md`](README.md) | This file. |
+| [`disproof.md`](disproof.md) | Full write-up: theorems, proofs, equality-case correction, sweep table, references. |
+| [`original-conjecture.pdf`](original-conjecture.pdf) | The original Jia–Song paper (J. Inequal. Appl. 2018:69). |
+| [`lean/`](lean/) | The Lean 4 / mathlib formalization. |
 
-> Note on the attached PDF: the file provided in this session (`2606.15761v3.pdf`) is
-> *Gupta, "Sharp bounds between the saturation number and the harmonic index"* — a different
-> conjecture explored earlier in the project, **not** the Jia–Song source. For this result,
-> add the two PDFs listed above (Jia–Song 2018, and survey arXiv:2310.12777).
+The survey (arXiv:2310.12777) is not included.
 
 ---
 
@@ -215,8 +195,9 @@ proof checker verified it."
    correction) for arXiv (math.CO) and a journal such as *Discrete Applied Mathematics* or the
    original venue. A tweet, if you want one, goes *after* steps 1–3, not before.
 
-## 7. Reproducibility of the (non-Lean) verification
+## 7. Reproducibility of the non-Lean computations
 
 - Enumeration: `nauty` (`geng -c n`).
 - Distances: BFS, integer arithmetic. Screening spectra: `numpy.linalg.eigvalsh`.
-- Every reported value: exact radicals in `sympy`; no claim rests on floating point.
+- Reported values: exact radicals in `sympy`. The violations are proved in Lean; the claim that there
+  are no others for $n \le 8$ rests on the floating-point sweep.

@@ -2,7 +2,7 @@
 
 ## The conjecture
 
-Jia and Song (*J. Inequal. Appl.* **2018**:69) proposed the following, restated verbatim as
+Jia and Song (*J. Inequal. Appl.* **2018**:69) proposed the following (their Conjecture 3.8), restated as
 Conjecture 1 in the survey of Aouchiche and Rather, *Proximity and Remoteness in Graphs: a
 survey* (arXiv:2310.12777v2, 22 Jan 2024), where it is listed as open:
 
@@ -15,8 +15,8 @@ Here $\rho(G) = \max_v \frac{1}{n-1}\sum_u d(u,v)$ is the remoteness and
 $\partial_1 \ge \partial_2 \ge \cdots \ge \partial_n$ are the eigenvalues of the distance
 matrix $D(G)$.
 
-**The conjecture is false.** We give an infinite family of counterexamples, verified in exact
-arithmetic, on which the deficit does not merely persist but *increases*, approaching $1/6$.
+**The conjecture is false.** We give an infinite family of counterexamples, with proofs
+machine-checked in Lean 4 (see [`lean/`](lean/)), on which the deficit does not merely persist but *increases*, approaching $1/6$.
 
 ---
 
@@ -28,9 +28,24 @@ the error.
 Write $B(n) = \frac{n}{n-1} + \frac{n-1-\sqrt{(n-1)^2+8}}{2}$ for the conjectured bound.
 
 > **Observation 1.** For every $n \ge 4$, the graph $K_n - e$ satisfies $\rho + \partial_2 = B(n)$
-> exactly, whereas $K_n - 2e$ satisfies $\rho + \partial_2 = \frac{n+2}{n-1} \ne B(n)$.
+> exactly, whereas $K_n - 2e$ satisfies $\rho + \partial_2 = \frac{n}{n-1} > B(n)$.
 
-Verified symbolically for $4 \le n \le 9$ (exact radicals, `sympy`):
+**Proof.** Both graphs have a vertex of transmission $n$ and none larger, so $\rho = \frac{n}{n-1}$.
+Let $x$ be an eigenvector of $D$ for an eigenvalue $\lambda > -1$, and let $S = \sum_v x_v$.
+Write $\sigma$ for the map swapping the ends of each deleted edge and fixing every other vertex.
+The eigenvalue equation reads $(\lambda+1)x_v = S$ when $\sigma v = v$, and
+$(\lambda+1)x_v = S + x_{\sigma v}$ otherwise. Subtracting the latter for $v$ and $\sigma v$ gives
+$(\lambda+2)(x_v - x_{\sigma v}) = 0$, so $x_v = x_{\sigma v}$ and $\lambda x_v = S$ there.
+Hence for $\lambda > 0$ the vector $x$ is $S$ times a positive vector. Two such vectors are never
+orthogonal, so $D$ has at most one positive eigenvalue, counted with multiplicity.
+
+* *$K_n - me$, $m \ge 2$.* If $\{a,a'\}$ and $\{b,b'\}$ are deleted edges, then
+  $\mathbf 1_{\{a,a'\}} - \mathbf 1_{\{b,b'\}}$ is an eigenvector for $0$. So $\partial_2 = 0$.
+* *$K_n - e$.* For $\lambda > -1$ the equations reduce to $\lambda^2 - (n-1)\lambda - 2 = 0$, whose
+  roots are $\frac{n-1\pm\sqrt{(n-1)^2+8}}{2}$, one positive and one in $(-1,0)$. So $\partial_2$ is
+  the smaller root. $\square$
+
+The values for small $n$:
 
 | $n$ | $K_n-e$: $\rho+\partial_2$ | equals $B(n)$? | $K_n-2e$: $\rho+\partial_2$ | $B(n)$ |
 |---:|---|:---:|---|---|
@@ -42,7 +57,7 @@ Verified symbolically for $4 \le n \le 9$ (exact radicals, `sympy`):
 | 9 | $41/8-3\sqrt{2}$ | yes | $9/8 = 1.125$ | $0.88236$ |
 
 So the bound $B(n)$ is the value of the *excluded* graph $K_n - e$, not of the claimed
-extremal graph $K_n - 2e$. Indeed $K_n - mе$ has $\rho + \partial_2 = \frac{n+2}{n-1}$ for
+extremal graph $K_n - 2e$. Indeed $K_n - me$ has $\rho + \partial_2 = \frac{n}{n-1}$ for
 every $m \ge 2$, independent of $m$ — so no matching-deleted complete graph is extremal.
 
 The likely origin is a transcription slip from the companion results on $\partial_1$ proved in
@@ -76,9 +91,19 @@ vertices of its own clique, and at distance $2$ from each of the $s$ vertices of
 clique (diameter $2$, since $c$ dominates). Hence $t(v) = 1 + (s-1) + 2s = 3s$ and
 $\tilde t(v) = 3s/(2s) = 3/2$. The maximum is $3/2$. $\square$
 
-The eigenvalue formula follows from the equitable partition $\{c\} \cup C_1 \cup C_2$; it was
-computed in exact radicals with `sympy` for $2 \le s \le 7$ and matched against the closed
-form (radicand $9s^2+2s+1$ fits the data $41, 88, 153, 236, 337, 456$ exactly).
+**Proof of the formula for $\partial_2$.** The full spectrum of $D(G_s)$ is as follows.
+
+* Vectors supported on one clique with entries summing to $0$ are eigenvectors for $-1$. They span
+  a space of dimension $2(s-1)$.
+* The vector equal to $1$ on $C_1$, $-1$ on $C_2$ and $0$ at $c$ is an eigenvector for
+  $(s-1) - 2s = -(s+1)$.
+* On vectors with value $\alpha$ at $c$ and $\beta$ on $C_1 \cup C_2$, $D$ acts by
+  $(\alpha,\beta) \mapsto (2s\beta,\ \alpha + (3s-1)\beta)$. The eigenvalues are the roots of
+  $q(x) = x^2 - (3s-1)x - 2s$, namely $\frac{3s-1\pm\sqrt{9s^2+2s+1}}{2}$.
+
+These account for $2(s-1) + 1 + 2 = 2s+1$ dimensions, so the list is complete. Since
+$q(-1) = s > 0$ and $q(0) = -2s < 0$, the smaller root of $q$ lies in $(-1,0)$. It therefore exceeds
+$-1$ and $-(s+1)$, and only the larger root is above it, so it is $\partial_2$. $\square$
 
 > **Theorem 3.** Every $G_s$ with $s \ge 2$ violates the Jia–Song inequality. Moreover
 > $$\lim_{s\to\infty}\big(\rho+\partial_2\big)(G_s) = \frac{5}{6},
@@ -165,9 +190,9 @@ even $n$ in this family, since $n = 2s+1$ is always odd — which is presumably 
 missed it.
 
 The related families behave as follows, confirming the construction is specific:
-$K_1 \vee tK_s$ satisfies the inequality comfortably for $t \ge 3$ (e.g. $t=3$: deficit
-$+0.19$; $t=4$: $+0.28$), so **two** cliques is essential; and $K_n - me$ gives
-$\frac{n+2}{n-1}$ for all $m \ge 2$, always above $B(n)$.
+$K_1 \vee tK_s$ satisfied the inequality in every case checked with $t \ge 3$ (e.g. at $s=2$, $t=3$: margin
+$+0.19$; $t=4$: $+0.28$), which suggests that **two** cliques is essential; and $K_n - me$ gives
+$\frac{n}{n-1}$ for all $m \ge 2$, always above $B(n)$.
 
 ---
 
@@ -175,16 +200,27 @@ $\frac{n+2}{n-1}$ for all $m \ge 2$, always above $B(n)$.
 
 The counterexamples all have $\rho = 3/2$ and diameter $2$ — they are "wide but shallow".
 A repaired conjecture would need to exclude such cones, or restrict to larger diameter. The
-value $5/6$ is a natural candidate for the true infimum of $\rho + \partial_2$ over connected
-non-complete graphs of odd order; whether $\inf(\rho+\partial_2) = 5/6$ over all connected
-graphs $\ne K_n$, and whether it is attained only in the limit, is left open here.
+value $5/6$ is *not* a lower bound for $\rho + \partial_2$ over non-complete graphs: the family
+approaches it strictly from below, so every $G_s$ lies under it (the bowtie gives $\approx 0.7984$),
+and $K_4 - e$ gives $\approx 0.7718$. What is left open here is the asymptotic question: whether
+$5/6$ is the limit, as $n \to \infty$, of the minimum of $\rho + \partial_2$ over connected
+non-complete graphs of odd order $n$, and what the corresponding limit is for even $n$.
+
+## Machine-checked proof
+
+The Lean 4 / mathlib project in [`lean/`](lean/) proves Observation 1, Theorem 2, the violation for
+every $s \ge 2$, both limits in Theorem 3, and the negation of the conjecture. Remoteness and
+$\partial_2$ are defined there from mathlib's graph distance and sorted Hermitian spectrum, so the
+distance matrices and eigenvalues are proved, not assumed. The exhaustive sweep in Section 4, the
+remarks on $K_1 \vee tK_s$, and the full list of eigenvalues above are not part of the formalization.
 
 ## Reproducibility
 
 - Graph enumeration: `nauty` 2.8.8 (`geng -c n`).
 - Distances: BFS, integer arithmetic. Spectra: `numpy.linalg.eigvalsh` for screening,
   `sympy` exact radicals for every reported value.
-- All reported violations were confirmed symbolically; no claim rests on floating point.
+- The violations themselves are proved in Lean. The claim that there are no others for $n \le 8$
+  rests on the floating-point sweep.
 
 ## References
 
